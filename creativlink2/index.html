@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CreativeLink - Plateforme des professionnels creatifs</title>
+  <meta name="description" content="Connectez clients et photographes professionnels sur CreativeLink.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <div id="navbar"></div>
+
+  <!-- PAGES -->
+  <div id="page-auth"             class="page active"></div>
+  <div id="page-role-select"      class="page"></div>
+  <div id="page-client-home"      class="page"></div>
+  <div id="page-provider-profile" class="page"></div>
+  <div id="page-demandes"         class="page"></div>
+  <div id="page-messaging"        class="page"></div>
+  <div id="page-dashboard"        class="page"></div>
+
+  <!-- TOASTS -->
+  <div class="toast-wrap" id="toasts"></div>
+
+  <!-- SCRIPTS -->
+  <script src="js/app-api.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/client.js"></script>
+  <script src="js/demandes.js"></script>
+  <script src="js/messaging.js"></script>
+  <script src="js/dashboard.js"></script>
+
+  <script>
+    // DEMARRAGE
+    (async () => {
+      try {
+        await bootstrapApp();
+        const _u = getUser();
+        if (_u) {
+          renderNavbar();
+          if (_u.role === 'client') Router.go('client-home');
+          else if (_u.role === 'prestataire') Router.go('dashboard');
+          else Router.go('role-select');
+        } else {
+          Router.go('auth');
+        }
+      } catch (err) {
+        console.error('Initialisation CreativeLink impossible:', err);
+        document.getElementById('page-auth').innerHTML = `
+          <div class="auth-wrap">
+            <div class="auth-box">
+              <div class="auth-logo">
+                <h1>Creative<span>Link</span></h1>
+                <p>Impossible de joindre le backend SQLite local.</p>
+              </div>
+              <p style="color:var(--text2);line-height:1.6">
+                Verifie que le serveur Node tourne bien sur <strong>http://localhost:3001</strong>.
+              </p>
+              <button class="btn btn-gold btn-full" onclick="location.reload()">Reessayer</button>
+            </div>
+          </div>`;
+        Router.go('auth');
+      }
+    })();
+  </script>
+</body>
+</html>
